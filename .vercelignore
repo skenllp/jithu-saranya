@@ -1,0 +1,4 @@
+firestore.rules
+firestore.indexes.json
+firebase.json
+README.md

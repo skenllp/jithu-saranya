@@ -1,0 +1,34 @@
+rules_version = '2';
+
+// Saranya & Jithu – Wishes Wall
+// • Anyone may READ only wishes you have approved (approved == true).
+// • Anyone may CREATE a wish, but only with the exact fields below, valid
+//   sizes, a server timestamp, and approved == false.
+// • Nobody can UPDATE or DELETE from the website. Moderate (approve / edit /
+//   delete) in the Firebase Console – the console bypasses these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /wedding_wishes/{wishId} {
+      allow read: if resource.data.approved == true;
+
+      allow create: if request.resource.data.keys().hasOnly(['name', 'message', 'createdAt', 'approved'])
+                    && request.resource.data.keys().hasAll(['name', 'message', 'createdAt', 'approved'])
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() >= 2
+                    && request.resource.data.name.size() <= 60
+                    && request.resource.data.message is string
+                    && request.resource.data.message.size() >= 3
+                    && request.resource.data.message.size() <= 500
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.approved == false;
+
+      allow update, delete: if false;
+    }
+
+    // everything else is locked
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
